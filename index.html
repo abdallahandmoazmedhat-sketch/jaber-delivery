@@ -52,7 +52,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #acts button.ok{background:#1e9b55}#acts button.no{background:#7a2b2b}#acts:empty{display:none}
 .ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,12,32,.5),rgba(5,7,20,.9));text-align:center;z-index:8}
 .card{max-width:540px;max-height:100%;overflow-y:auto;touch-action:pan-y;padding:18px 28px}h1{margin:0 0 6px;font-size:28px;color:var(--y)}p{margin:6px 0;line-height:1.6;font-size:14.5px;opacity:.94}
-button.cta{margin-top:12px;font:700 19px Tahoma;padding:11px 34px;border-radius:30px;border:0;background:var(--g);color:#06231a;touch-action:manipulation}
+label.cta,button.cta{margin-top:12px;font:700 19px Tahoma;padding:11px 34px;border-radius:30px;border:0;background:var(--g);color:#06231a;touch-action:manipulation}
 #rot{display:none;z-index:20;background:#070a1a}@media (orientation:portrait){#rot{display:flex}}
 #actBtn{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:11px 22px;font:700 16px Tahoma;background:#1e9b55;color:#fff;border:2px solid #fff;border-radius:30px;z-index:4;animation:ap 1s infinite;touch-action:manipulation}
 @keyframes ap{50%{transform:translateX(-50%) scale(1.06)}}
@@ -91,6 +91,7 @@ button.cta{margin-top:12px;font:700 19px Tahoma;padding:11px 34px;border-radius:
 #toasts{top:calc(106px + env(safe-area-inset-top))}
 #mus{left:calc(180px + env(safe-area-inset-left))!important;bottom:calc(14px + env(safe-area-inset-bottom))!important}
 #mus{left:calc(206px + env(safe-area-inset-left))!important}
+label.cta{cursor:pointer}
 </style>
 </head>
 <body>
