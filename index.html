@@ -1824,7 +1824,7 @@ window.G = {};
     run('pickup', [
       { walk: [df.x, df.z] }, { walk: [di.x, di.z] }, { fn: () => fade(1) }, { wait: .4 },
       { fn: () => { warp(true, IN.door, 0); fade(0); } }, { walk: [IN.front.x, IN.front.z] }, { fn: () => { C.rider.root.rotation.y = 0; } }, { wait: .4 },
-      { ui: done => dialog('👨‍🍳 عم جابر', pk(lines), '📦 استلم الأوردرات', () => { onGot(); hold(true); done(); }) }, { wait: .5 },
+      { ui: done => G.kitchenTalk(() => { onGot(); hold(true); done(); }, done) }, { wait: .5 },
       { walk: [IN.door.x, IN.door.z] }, { fn: () => fade(1) }, { wait: .4 },
       { fn: () => { warp(false, di, -Math.PI / 2); fade(0); } }, { walk: [df.x, df.z] }, { walk: 'home' }]);
   };
@@ -2113,6 +2113,7 @@ window.G = {};
   for (let i = 0; i < 7; i++) box(lobby, 1.5, .18 * (i + 1), .32, 3.25, .09 * (i + 1), -1.6 + i * .32, '#7a5c44'); // السلم
   box(lobby, .06, .06, 2.5, 2.48, 1.9, -.6, '#2b2b30').rotation.x = -.5;
   box(lobby, .9, .6, .04, -4, 2.3, 1, '#2f4a3a').rotation.y = Math.PI / 2;
+  sign(lobby, '🪜 السلم', 1.4, .4, 4, 3, -.6, -Math.PI / 2);
   const doors = [[-4, -2], [-4, 2], [4, -2], [4, 2]]; let T = null;
 
   const btn = document.createElement('button'); btn.id = 'tbtn'; btn.className = 'hide'; btn.style.cssText = 'position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:7;padding:11px 22px;border-radius:30px;border:2px solid #fff;background:#1e9b55;color:#fff;font:700 16px Tahoma;white-space:nowrap'; document.body.appendChild(btn);
@@ -2125,6 +2126,8 @@ window.G = {};
     const mine = Math.random() * 4 | 0;
     doors.forEach(([x, z], i) => { const s = Math.sign(x); box(floor, .12, 2.5, 1.3, x - s * .02, 1.25, z, i === mine ? '#8a4f28' : '#5a3a28'); box(floor, .16, .1, .1, x - s * .08, 1.2, z + .4, '#d9b64a'); for (const e of [-.72, .72]) box(floor, .2, 2.62, .12, x - s * .04, 1.31, z + e, '#d9d2c2'); box(floor, .2, .12, 1.56, x - s * .04, 2.56, z, '#d9d2c2'); box(floor, .12, .06, .06, x - s * .08, 1.65, z, '#d9b64a'); box(floor, .6, .03, 1, x - s * .45, .02, z, '#7a3b2a'); sign(floor, i === mine ? 'شقة ' + o.cust : 'شقة ' + (o.floor * 10 + i + 1), 1.3, .36, x - s * .12, 2.8, z, -s * Math.PI / 2); });
     T.door = doors[mine];
+    for (let i = 0; i < 7; i++) box(floor, 1.5, .18 * (i + 1), .32, 3.25, .09 * (i + 1), -.96 + i * .32, '#7a5c44');
+    box(floor, .06, .06, 2.5, 2.48, 1.9, 0, '#2b2b30').rotation.x = -.5; sign(floor, '🪜 السلم', 1.4, .4, 4, 3, 0, -Math.PI / 2);
   }
   function go(n) { // n = 0 الأرضي
     fade(() => { T.floor = n; lobby.visible = !n; floor.visible = !!n; place(0, 4.2, Math.PI); });
@@ -2135,7 +2138,7 @@ window.G = {};
     const done = () => { T.open = 1; $('elvDoor').className = 'open'; setTimeout(() => { if (T !== t) return; T.ui = false; T.open = 0; $('elev').classList.add('hide'); go(target); }, 800); };
     const add = (label, fn, cls) => { const b = document.createElement('button'); b.textContent = label; b.className = cls || ''; b.onclick = fn; pad.appendChild(b); };
     const broken = () => T.broken || (target && R() < .3 && (T.broken = true));
-    if (broken()) { msg('⚠️ الأسانسير عطلان! مفيش غير السلم'); return add('🪜 اطلع السلم', () => { T.ui = false; $('elev').classList.add('hide'); climb(target); }, 'stair'); }
+    if (broken()) { msg('⚠️ الأسانسير عطلان! مفيش غير السلم'); return add('🪜 روح للسلم', () => { T.ui = false; $('elev').classList.add('hide'); }, 'stair'); }
     msg('دوس على رقم الدور');
     for (let f = 0; f <= 7; f++) add(f || 'أرضي', () => {
       if (busy) return; if (f !== target) return msg(target ? 'مش ده الدور يا كابتن 😅' : 'الأوردر خلص، دوس أرضي');
@@ -2167,7 +2170,7 @@ window.G = {};
     T.r.root.position.set(p[0], p[1] + .08, p[2]); T.ang = Math.atan2(next[0] - p[0], next[2] - p[2]); if (v) T.r.root.rotation.y = v > 0 ? T.ang : T.ang + Math.PI; G.walkAnim(T.r, dt, Math.abs(v));
     btn.classList.remove('hide'); btn.textContent = '🪜 الدور ' + (Math.round(q.from + (up ? 1 : -1) * floorsDone) || 'الأرضي'); act = null;
     if (up && floorsDone > 3 && !q.said) { q.said = 1; G.toast('نهجت خالص.. 😮‍💨', 'say'); }
-    if (q.m >= q.total) { T.stair = null; T.floor = q.target; room.add(T.r.root); fade(() => { stairs.visible = false; room.visible = true; lobby.visible = !q.target; floor.visible = !!q.target; place(0, 4.2, Math.PI); }); }
+    if (q.m >= q.total) { T.stair = null; T.floor = q.target; room.add(T.r.root); fade(() => { stairs.visible = false; room.visible = true; lobby.visible = !q.target; floor.visible = !!q.target; place(2, 0, -Math.PI / 2); }); }
   }
   function end() {
     if (!T) return; room.visible = false; stairs.visible = false; lobby.remove(T.r.root); room.remove(T.r.root); stairs.remove(T.r.root); T = null; btn.classList.add('hide'); $('elev').classList.add('hide'); $('dlg').classList.add('hide'); $('fade').style.opacity = 0;
@@ -2191,7 +2194,10 @@ window.G = {};
     T.r.root.rotation.y = T.ang; G.walkAnim(T.r, dt, Math.abs(v));
     let label = ''; act = null;
     const lift = Math.hypot(p.x, p.z - 5.5) < 1.6;
-    if (!T.floor && !T.done && lift) { label = '🛗 اركب الأسانسير'; act = () => elevator(T.o.floor); }
+    const stair = T.broken && p.x > 1.6 && (T.floor ? Math.abs(p.z) < 1.3 : p.z > -2.4 && p.z < 1);
+    if (stair && (T.floor || !T.done)) { label = T.floor ? '🪜 انزل السلم' : '🪜 اطلع السلم'; act = () => climb(T.floor ? 0 : T.o.floor); }
+    else if (T.broken && lift) { label = '⚠️ عطلان، روح للسلم'; }
+    else if (!T.floor && !T.done && lift) { label = '🛗 اركب الأسانسير'; act = () => elevator(T.o.floor); }
     else if (!T.floor && T.done && p.z < -4.3 && Math.abs(p.x) < 1.6) { label = '🚪 اخرج للموتوسيكل'; act = () => fade(end); }
     else if (T.floor && lift) { label = '🛗 انزل'; act = () => elevator(0); }
     else if (T.floor && !T.done && Math.hypot(p.x - T.door[0], p.z - T.door[1]) < 1.7) { label = '🔔 رن الجرس'; act = () => { T.done = true; T.arrive(); G.toast(T.o.cust + ': تسلم يا كابتن! 🙏', 'good'); const c = G.makePerson(/^(أم |سارة|نورهان|مريم|ياسمين|دينا|منى|آية|هبة|رحمة|شيماء|الحاجة |أبلة )/.test(T.o.cust) ? 'f' : 'm'), [x, z] = T.door; c.root.position.set(x * .88, 0, z); c.root.rotation.y = -Math.sign(x) * Math.PI / 2; floor.add(c.root); }; }
@@ -2253,12 +2259,6 @@ window.G = {};
   const list = o => o.items.map(i => i.q + ' × ' + i.n).join(' ، ');
   let open = false;
   function close() { open = false; G.modal = false; }
-  function tell(orders) {
-    open = true; G.modal = true;
-    $('dlgN').textContent = '👨‍🍳 عم جابر'; $('dlgT').textContent = 'قول يا ابني، مين طلب إيه؟ ' + orders.map(o => o.cust + ': ' + list(o)).join(' | ');
-    $('dlgB').textContent = 'بلّغته 📝'; $('dlg').classList.remove('hide');
-    $('dlgB').onclick = () => { $('dlg').classList.add('hide'); close(); orders.forEach(o => { o.told = true; o.ready = Date.now() + 8000; o.limit += 20; o.left += 20; }); G.toast('👨‍🍳 عم جابر: عينيا، 8 ثواني ويجهز', 'say'); };
-  }
   function pack(o, next) {
     open = true; G.modal = true;
     const need = {}; o.items.forEach(i => need[i.n] = (need[i.n] || 0) + i.q);
@@ -2285,14 +2285,36 @@ window.G = {};
     const tick = () => { time.textContent = '⏱️ ' + left; if (left-- <= 0) done(); };
     const iv = setInterval(tick, 1000); tick(); show(); document.body.appendChild(el);
   }
-  // بترجع true لما كل الأوردرات تبقى جاهزة ومتعبية
-  G.kitchen = function (pending, next) {
-    if (open) return false;
-    const untold = pending.filter(o => !o.told); if (untold.length) { tell(untold); return false; }
-    const wait = Math.max(0, ...pending.map(o => o.ready - Date.now())); if (wait > 0) { G.toast('🍳 لسه بيجهز.. ' + Math.ceil(wait / 1000) + ' ث', 'say'); return false; }
-    const o = pending.find(o => !o.packed); if (o) { pack(o, next); return false; }
-    return true;
+  // الحوار كله جوه المطعم: فيه أوردرات؟ ← أيوه ← الأوردر ← التحضير ← التعبية ← استلم
+  const alt = document.createElement('button'); alt.id = 'dlgB2'; alt.className = 'cta'; $('dlgB').parentNode.appendChild(alt); alt.style.display = 'none';
+  function talk(text, btn, fn, btn2, fn2) {
+    const a = $('dlgB'); $('dlgN').textContent = '👨‍🍳 عم جابر'; $('dlgT').textContent = text; $('dlg').classList.remove('hide');
+    a.style.display = btn ? '' : 'none'; a.textContent = btn || ''; alt.style.display = btn2 ? '' : 'none'; alt.textContent = btn2 || '';
+    const go = f => () => { $('dlg').classList.add('hide'); a.style.display = ''; alt.style.display = 'none'; f(); };
+    a.onclick = fn ? go(fn) : null; alt.onclick = fn2 ? go(fn2) : null;
+  }
+  G.kitchenTalk = function (got, leave) {
+    const mine = () => G.state.orders.filter(o => o.state === 'pending'), alive = () => G.cut.active && G.cut.kind === 'pickup';
+    function tell() {
+      const o = mine().find(o => !o.told); if (!o) return cook();
+      const right = o.cust + ': ' + list(o), wrong = o.cust + ': ' + o.items.map((i, n) => (n ? i.q : i.q + 1) + ' × ' + i.n).join(' ، ');
+      const yes = () => { o.told = true; tell(); }, no = () => talk('متأكد يا ابني؟ بص في الموبايل كويس 🤨', 'أبص تاني', tell);
+      const flip = Math.random() < .5;
+      talk('طلب إيه ' + o.cust + '؟', flip ? wrong : right, flip ? no : yes, flip ? right : wrong, flip ? yes : no);
+    }
+    function cook() {
+      let left = 6; talk('من عينيا.. اقعد استريح، بيجهز 🍳 ' + left);
+      const iv = setInterval(() => { if (!alive()) return clearInterval(iv); if (--left > 0) { $('dlgT').textContent = 'من عينيا.. اقعد استريح، بيجهز 🍳 ' + left; return; } clearInterval(iv); $('dlg').classList.add('hide'); box(); }, 1000);
+    }
+    function box() {
+      const o = mine().find(o => !o.packed); if (o) return pack(o, box);
+      if (!mine().length) return leave();
+      talk('الأكل أهو يا ابني، سخن لسه. سوق على مهلك.', '📦 استلم الأوردرات', got);
+    }
+    talk('أهلًا يا ابني! فيه أوردرات؟', 'أيوه يا عم جابر', tell);
   };
+  // حارس: مفيش استلام من غير تعبية
+  G.kitchen = pending => !open && pending.every(o => o.packed);
 })();
 
 </script><script>
@@ -2922,6 +2944,9 @@ window.G = {};
     };
     return m;
   })();
+  // زرار حقيقي في قايمة الإيقاف: الدوسة بتروح لاختيار الملفات على طول
+  const lbl = document.createElement('label'); lbl.className = 'cta'; lbl.textContent = '🎵 اختار أغاني من الموبايل'; lbl.style.display = 'inline-block';
+  lbl.appendChild(input); $('resume').parentNode.insertBefore(lbl, $('resume'));
   input.onchange = () => {
     if (!input.files.length) return;
     list = Array.from(input.files); off = false; fails = 0; load(0);
